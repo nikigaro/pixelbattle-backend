@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package common.v1;
+
+message UserState {
+  // Ban identifier.
+  optional uint64 banned = 1;
+
+  // Outstanding placement deadline sent on connection, in Unix milliseconds.
+  optional int64 cooldown_until = 2;
+
+  // Updated role for this account when its permissions change.
+  optional uint32 role = 3;
+}

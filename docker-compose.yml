@@ -1,0 +1,82 @@
+services:
+  pixelbattle:
+    container_name: pixelbattle
+    hostname: pixelbattle
+    build: .
+    restart: always
+    # Keep both ports on loopback behind the deployment's ingress.
+    ports:
+      - "127.0.0.1:8080:8080"
+      # The WebSocket listener (SOCKET_PORT) - its own Bun.serve, not a
+      # Fastify route, so the HTTP port does not carry it.
+      - "127.0.0.1:4080:4080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./ec-private.pem:/app/ec-private.pem:ro
+      - ./ec-public.pem:/app/ec-public.pem:ro
+      - ./recordings:/app/recordings
+      - ./avatars:/app/avatars
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+      - LISTEN_PORT=8080
+      - SOCKET_PORT=4080
+      - RECORDING_DIR=./recordings
+      - AVATARS_DIR=./avatars
+      # DATABASE, WORKER_ID and optional REDIS_URL come from .env.
+      # Use host.docker.internal for services on the host.
+      - JWT_PRIVATE_KEY=./ec-private.pem
+      - JWT_PUBLIC_KEY=./ec-public.pem
+      - JWT_ALGORITHM=ES256
+
+      - WEBSOCKET_MAX_PAST_DRIFT=15000
+      - WEBSOCKET_MAX_FUTURE_DRIFT=3000
+
+  # Local dev only - `docker compose --profile dev up postgres`. Production
+  # Postgres, like the `pixelbattle` service's own DATABASE above, is an
+  # external connection string rather than something this file provisions.
+  postgres:
+    image: postgres:18-alpine
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "pixelbattle"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    container_name: pixelbattle-postgres
+    profiles: ["dev"]
+    restart: unless-stopped
+    ports:
+      # Loopback, like the app's own ports: a throwaway password on every
+      # interface, past the host firewall, is still a database on the net.
+      - "127.0.0.1:5432:5432"
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=pixelbattle
+    volumes:
+      # postgres:18 places PGDATA in a subdirectory of this mount itself
+      # (pg_ctlcluster-style) rather than expecting the mount directly at
+      # .../data - mounting at .../data, the pre-18 convention, makes the
+      # image refuse to start.
+      - pixelbattle-postgres-data:/var/lib/postgresql
+
+  # Local dev only - `docker compose --profile dev up redis`. Backs
+  # REDIS_URL above; the feature it's for (IP lockouts surviving a
+  # restart) degrades to in-memory-only if this isn't running, so it's
+  # opt-in the same way postgres is.
+  redis:
+    image: redis:8-alpine
+    container_name: pixelbattle-redis
+    profiles: ["dev"]
+    restart: unless-stopped
+    ports:
+      # Loopback - this Redis has no password at all.
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - pixelbattle-redis-data:/data
+
+volumes:
+  pixelbattle-postgres-data:
+  pixelbattle-redis-data:

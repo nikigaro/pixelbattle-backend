@@ -1,0 +1,50 @@
+{
+    "name": "pixelbattle-backend",
+    "author": "pixelate-it",
+    "license": "MPL-2.0",
+    "module": "src/core/index.ts",
+    "version": "26.9.8",
+    "description": "Server side of https://pixelbattle.fun/",
+    "type": "module",
+    "private": true,
+    "scripts": {
+        "prod": "NODE_ENV=production bun run src/core/index.ts",
+        "dev": "bun --watch run src/core/index.ts",
+        "proto:generate": "pbjs --no-convert -t static-module -w es6 -p proto -p molten/ore -p src/modules/canvas -o src/proto/proto.js molten/ore/*.proto proto/common/v1/*.proto src/modules/canvas/*.proto && pbts -o src/proto/proto.d.ts src/proto/proto.js",
+        "proto:generate:build": "pbjs --no-convert -t static-module -w es6 -p proto -p molten/ore -p src/modules/canvas -o src/proto/proto.js molten/ore/*.proto proto/common/v1/*.proto src/modules/canvas/*.proto",
+        "typecheck": "tsc --noEmit",
+        "test": "bun test",
+        "migrate": "bun run src/core/database/migrate.ts"
+    },
+    "resolutions": {},
+    "devDependencies": {
+        "@types/bun": "^1.4.5",
+        "@types/pg": "^8.23.1",
+        "kysely-bun-sqlite": "^0.4.0",
+        "pino-pretty": "^13.2.0",
+        "prettier": "^3.10.2",
+        "protobufjs-cli": "^2.7.1"
+    },
+    "peerDependencies": {
+        "typescript": "^7.0.2"
+    },
+    "dependencies": {
+        "@fastify/cookie": "^11.1.5",
+        "@fastify/cors": "^11.4.3",
+        "@fastify/formbody": "^9.0.2",
+        "@fastify/helmet": "^13.2.1",
+        "@fastify/jwt": "^10.2.9",
+        "@fastify/oauth2": "^8.3.2",
+        "@fastify/rate-limit": "^11.3.0",
+        "@fastify/static": "^11.0.0",
+        "es-toolkit": "^1.53.2",
+        "fastify": "^5.12.8",
+        "fastify-plugin": "^6.0.1",
+        "kysely": "^0.29.9",
+        "pg": "^8.23.1",
+        "pino": "^10.4.0",
+        "protobufjs": "^8.8.1",
+        "sharp": "^0.35.6",
+        "uuid": "^14.0.3"
+    }
+}

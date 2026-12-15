@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package common.v1;
+
+enum ErrorCode {
+  ERROR_CODE_UNSPECIFIED = 0;
+
+  ERROR_CODE_PIXEL_NOT_FOUND = 100;
+  ERROR_CODE_PIXEL_OUT_OF_BOUNDS = 101;
+  ERROR_CODE_PIXEL_COLOR_NOT_ALLOWED = 102;
+
+  ERROR_CODE_USER_NOT_FOUND = 200;
+  ERROR_CODE_USER_COOLDOWN = 201;
+  ERROR_CODE_USER_BANNED = 202;
+
+  ERROR_CODE_GAME_NOT_RUNNING = 300;
+}
+
+message Error {
+  ErrorCode code = 1;
+  optional string message = 2;
+
+  oneof details {
+    CooldownData cooldown = 10;
+    BoundsData bounds = 11;
+    PaletteData palette = 12;
+  }
+}
+
+// Allowed colors encoded as 0x00RRGGBB.
+message PaletteData {
+  repeated uint32 colors = 1;
+}
+
+message CooldownData {
+  // Deadline on the server clock in Unix milliseconds.
+  int64 until = 1;
+}
+
+// Current canvas bounds. This shape avoids a circular import with game.proto.
+message BoundsData {
+  reserved 1;
+  reserved "max";
+
+  uint32 width = 2;
+  uint32 height = 3;
+  sint32 min_x = 4;
+  sint32 min_y = 5;
+}

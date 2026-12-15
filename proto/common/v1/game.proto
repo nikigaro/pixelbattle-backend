@@ -1,0 +1,48 @@
+syntax = "proto3";
+
+package common.v1;
+
+import "common/v1/mode.proto";
+
+enum GameStatus {
+  GAME_STATUS_UNSPECIFIED = 0;
+  GAME_STATUS_SCHEDULED = 1;
+  GAME_STATUS_RUNNING = 2;
+  GAME_STATUS_ENDED = 3;
+  GAME_STATUS_CANCELLED = 4;
+}
+
+// Presence of canvas identifies a full state. A partial update preserves omitted fields.
+message GameState {
+  optional string name = 1;
+  optional uint32 cooldown = 2;
+  // Compatibility field for clients predating status.
+  optional bool ended = 3;
+  optional uint32 online = 4;
+  optional Canvas canvas = 5;
+
+  optional GameStatus status = 6;
+  optional int64 starts_at = 7;
+  optional int64 ends_at = 8;
+
+  // Replace the active list only on a full state.
+  repeated ModeState modes = 9;
+
+  // Season identifier.
+  optional uint64 id = 10;
+  optional int64 started_at = 11;
+  optional int64 ended_at = 12;
+  optional bool tags_enabled = 13;
+}
+
+message Canvas {
+  uint32 width = 1;
+  uint32 height = 2;
+
+  // Retired origin offsets.
+  reserved 3, 4;
+
+  // Top-left corner in signed world coordinates.
+  sint32 min_x = 5;
+  sint32 min_y = 6;
+}

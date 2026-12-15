@@ -1,0 +1,60 @@
+{
+    "compilerOptions": {
+        // Enable latest features
+        "lib": ["ESNext"],
+        "target": "ESNext",
+        "module": "ESNext",
+        "moduleDetection": "force",
+        "allowJs": true,
+
+        // Bundler mode
+        "moduleResolution": "bundler",
+        "allowImportingTsExtensions": true,
+        "verbatimModuleSyntax": true,
+        "noEmit": true,
+
+        // Best practices
+        "strict": true,
+        "skipLibCheck": true,
+        "noFallthroughCasesInSwitch": true,
+
+        // Some stricter flags (disabled by default)
+        "noUnusedLocals": true,
+        /* An import or a local nobody reads is usually the tail of something
+         * that was removed - `rollback.route.ts` was importing an error it had
+         * stopped throwing. */
+
+        /* Left off: a Fastify handler legitimately ignores one of
+         * `(request, response)`, and renaming those to `_request` to satisfy a
+         * rule buys nothing. */
+        "noUnusedParameters": false,
+
+        "noUncheckedIndexedAccess": true,
+        /* The one that pays for itself here. This code indexes flat arrays
+         * everywhere and was already written as though the flag were on -
+         * hundreds of `!` after an index access, which without it assert
+         * nothing at all, because `data[i]` is already non-optional. Turning it
+         * on cost about a dozen fixes and made every one of those mean
+         * something. It also found `getIpAddress` returning `string |
+         * undefined` from behind a `string` signature - the value every
+         * IP-keyed defence is keyed by. */
+
+        "noPropertyAccessFromIndexSignature": false,
+
+        "types": ["bun", "uuid"],
+
+        "paths": {
+            "@core/*": ["./src/core/*"],
+            "@types": ["./src/types"],
+            "@modules/*": ["./src/modules/*"],
+            "@proto": ["./src/proto"],
+            "@utils": ["./src/utils"],
+            "@utils/*": ["./src/utils/*"],
+
+            "@shared": ["./shared"],
+            "@protocol": ["./proto"]
+        }
+    },
+    "include": ["./src/types/**/*.d.ts", "./src/**/*.ts", "./scripts/*.ts"],
+    "exclude": ["node_modules"]
+}

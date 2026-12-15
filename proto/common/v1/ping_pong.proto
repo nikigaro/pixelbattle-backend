@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package common.v1;
+
+// All timestamps use Unix milliseconds on the indicated peer.
+message Ping {
+  int64 sender_send_time = 1;
+}
+
+// Echo the sender timestamp and report the receive and send times at the peer.
+message Pong {
+  int64 sender_send_time = 1;
+  int64 receiver_receive_time = 2;
+  int64 receiver_send_time = 3;
+}

@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package common.v1;
+
+// Coordinates are relative to the original top-left corner. They can be negative.
+message Pixel {
+  sint32 x = 1;
+  sint32 y = 2;
+  uint32 color = 3;
+}
+
+// A group of pixel changes in one message.
+message Batch {
+  repeated Pixel pixels = 1;
+}
+
+message Fill {
+  sint32 start_x = 1;
+  sint32 start_y = 2;
+  sint32 end_x = 3;
+  sint32 end_y = 4;
+  uint32 color = 5;
+}

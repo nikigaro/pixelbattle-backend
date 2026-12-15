@@ -1,0 +1,55 @@
+import type { RouteOptions } from "fastify";
+import type { IncomingMessage, Server, ServerResponse } from "http";
+import { LIMIT_SCHEMA, requireOwnedTag, SKIP_SCHEMA } from "../types";
+import { SNOWFLAKE_PARAM } from "@core/schemas";
+import { serializeTagRequest } from "./serialize";
+import { limit } from "@core/rate-limit";
+
+export const requests: RouteOptions<
+    Server,
+    IncomingMessage,
+    ServerResponse,
+    { Params: { id: string }; Querystring: { limit?: number; skip?: number } }
+> = {
+    method: "GET",
+    url: "/:id/requests",
+    schema: {
+        params: {
+            type: "object",
+            required: ["id"],
+            properties: { id: SNOWFLAKE_PARAM },
+        },
+        querystring: {
+            type: "object",
+            additionalProperties: false,
+            properties: { limit: LIMIT_SCHEMA, skip: SKIP_SCHEMA },
+        },
+    },
+    config: { rateLimit: limit("read") },
+    async handler(request, response) {
+        const tag = await requireOwnedTag(request, request.params.id);
+        const { limit = 25, skip = 0 } = request.query;
+
+        const pending = await request.server.repository.tagRequests.findPending(
+            tag.id,
+            limit,
+            skip,
+        );
+
+        /* One batched lookup rather than a findById per row - a full page is
+         * 25 sequential round-trips otherwise, cached or not. */
+        const users = await request.server.repository.users.findByIds(
+            pending.map((item) => item.user),
+        );
+
+        const byId = new Map(users.map((user) => [user.id, user]));
+
+        return response
+            .code(200)
+            .send(
+                pending.map((item) =>
+                    serializeTagRequest(item, byId.get(item.user)),
+                ),
+            );
+    },
+};

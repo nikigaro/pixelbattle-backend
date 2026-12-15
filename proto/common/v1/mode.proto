@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package common.v1;
+
+import "common/v1/error.proto";
+
+// An active mode identified by its registry string. Some modes carry no additional state.
+message ModeState {
+  string id = 1;
+
+  oneof state {
+    PaletteData palette = 10;
+    InfectionState infection = 11;
+    InflationState inflation = 12;
+  }
+}
+
+message InfectionState {
+  // Latest count reported by the mode.
+  uint32 infected = 1;
+
+  // Next outbreak on the server clock while the canvas is clear.
+  optional int64 respawn_at = 2;
+}
+
+message InflationState {
+  // Current and maximum side lengths of the square canvas.
+  uint32 side = 1;
+  uint32 max_side = 2;
+
+  // Largest holding as tenths of a percent of the whole canvas.
+  uint32 share = 3;
+
+  // Server deadline, present only during a countdown.
+  optional int64 shrink_at = 4;
+}

@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package common.v1;
+
+// Changed holders since the last sample. The initial map comes from HTTP.
+message TerritoryUpdate {
+  int64 sampled_at = 1;
+
+  repeated SectorHolder changed = 2;
+}
+
+// Sector coordinates use floor(pixel coordinate / sector size) on each axis.
+message SectorHolder {
+  sint32 x = 1;
+  sint32 y = 2;
+
+  // Current tag ID. An absent value clears the holder.
+  optional uint64 holder = 3;
+}
